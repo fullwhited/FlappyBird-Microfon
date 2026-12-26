@@ -8,7 +8,6 @@ clock = time.Clock()
 
 player_rect = Rect(80, 200, 80, 80)
 
-
 def generate_pipes(count, pipe_width=140, gap=280, min_height=50, max_height=440, distance=650):
     pipes = []
     start_x = window_size[0]
@@ -20,38 +19,38 @@ def generate_pipes(count, pipe_width=140, gap=280, min_height=50, max_height=440
         start_x += distance
     return pipes
 
+my_font = font.SysFont('arial', 120)
+game_over = False
 
 pipes = generate_pipes(150)
 pipe_speed = 8
-is_touch = False
-touch_point_x = int()
+
 while True:
     for e in event.get():
         if e.type == QUIT:
             quit()
+            raise SystemExit
 
     window.fill('sky blue')
     draw.rect(window, 'yellow', player_rect)
 
     for pipe in pipes[:]:
-        if not is_touch:
+        if not game_over:
             pipe.x -= pipe_speed
         draw.rect(window, 'green', pipe)
         if pipe.x < -100:
             pipes.remove(pipe)
-        if player_rect.colliderect(pipe):
-            touch_point_x = pipe.x
-            is_touch = True
+        if not game_over and player_rect.colliderect(pipe):
+            game_over = True
+
+    if not game_over:
+        keys = key.get_pressed()
+        if keys[K_w]:
+            player_rect.y -= 5
+        if keys[K_s]:
+            player_rect.y += 5
+    else:
+        window.blit(text, text.get_rect(center=(600, 350)))
 
     display.update()
     clock.tick(60)
-
-    keys = key.get_pressed()
-    if keys[K_w]: player_rect.y -= 5
-    if keys[K_s]: player_rect.y += 5
-
-    if is_touch:
-        for pipe in pipes[:]:
-            pipe.x += 5
-        if pipes[0].x > touch_point_x + 150:
-            is_touch = False
